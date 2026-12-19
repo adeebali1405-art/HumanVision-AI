@@ -1,0 +1,1206 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+
+<title>HumanVision AI | Detection & Counter By.M Adeeb Ali Full Stack Developer </title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<!-- AI Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+
+<style>
+:root {
+    --bg: #080d19;
+    --panel: #111a2b;
+    --panel-light: #17243a;
+    --border: #263650;
+    --text: #edf3ff;
+    --muted: #8291aa;
+    --primary: #6d8cff;
+    --cyan: #35d8ed;
+    --green: #35d69b;
+    --red: #ff647c;
+    --radius: 18px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "DM Sans", sans-serif;
+    min-height: 100vh;
+}
+
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+.app {
+    width: min(1500px, 94%);
+    margin: auto;
+}
+
+/* HEADER */
+
+header {
+    height: 85px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    gap: 15px;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    color: white;
+    font-size: 20px;
+    background: linear-gradient(135deg, #547cff, #28c8e5);
+}
+
+.logo h2 {
+    font-family: "Space Grotesk";
+    font-size: 20px;
+}
+
+.logo p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+.header-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 10px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+}
+
+.status-dot.active {
+    background: var(--green);
+    box-shadow: 0 0 12px var(--green);
+}
+
+/* INTRO */
+
+.intro {
+    padding: 35px 0 25px;
+}
+
+.eyebrow {
+    color: var(--cyan);
+    font-size: 11px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.intro h1 {
+    font-family: "Space Grotesk";
+    font-size: clamp(27px, 4vw, 43px);
+    margin: 10px 0;
+}
+
+.intro h1 span {
+    color: var(--primary);
+}
+
+.intro p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* ANALYTICS */
+
+.analytics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 20px;
+    border-radius: var(--radius);
+    transition: .25s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--primary);
+}
+
+.stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.stat-top p {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.stat-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #26375b;
+    color: var(--cyan);
+}
+
+.stat-card h2 {
+    font-family: "Space Grotesk";
+    font-size: 34px;
+    margin-top: 12px;
+}
+
+.stat-card small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+/* MAIN LAYOUT */
+
+.main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, .8fr);
+    gap: 20px;
+    align-items: start;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.panel-header {
+    padding: 19px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    gap: 10px;
+}
+
+.panel-header h3 {
+    font-size: 15px;
+}
+
+.panel-header span {
+    font-size: 11px;
+    color: var(--muted);
+}
+
+/* CAMERA */
+
+.camera-area {
+    position: relative;
+    background: #050914;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+}
+
+.camera-area video,
+.camera-area canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    inset: 0;
+    object-fit: contain;
+}
+
+.camera-area canvas {
+    pointer-events: none;
+}
+
+.camera-placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 20px;
+}
+
+.camera-placeholder i {
+    font-size: 48px;
+    color: #5474c4;
+    margin-bottom: 15px;
+}
+
+.camera-placeholder h3 {
+    font-size: 16px;
+}
+
+.camera-placeholder p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+.camera-footer {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    border: 0;
+    padding: 11px 16px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s;
+}
+
+.btn-primary {
+    background: linear-gradient(120deg, #527aff, #7167ed);
+    color: white;
+}
+
+.btn-danger {
+    background: #40202e;
+    color: #ff8394;
+    border: 1px solid #663244;
+}
+
+.btn-secondary {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.15);
+}
+
+.btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* SIDE PANEL */
+
+.side-content {
+    padding: 20px;
+}
+
+.side-section {
+    margin-bottom: 25px;
+}
+
+.side-section h4 {
+    font-size: 13px;
+    margin-bottom: 16px;
+}
+
+.detection-number {
+    text-align: center;
+    background: linear-gradient(135deg, #172b4d, #1c2450);
+    padding: 25px 15px;
+    border: 1px solid #344c83;
+    border-radius: 14px;
+}
+
+.detection-number h2 {
+    font-family: "Space Grotesk";
+    font-size: 54px;
+    color: var(--cyan);
+}
+
+.detection-number p {
+    color: #a9b8d4;
+    font-size: 12px;
+    margin-top: 4px;
+}
+
+.confidence {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 12px;
+    color: var(--muted);
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+
+.activity {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.activity-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+}
+
+.activity-row span:first-child {
+    color: var(--muted);
+}
+
+.activity-row strong {
+    font-weight: 600;
+}
+
+.green {
+    color: var(--green);
+}
+
+.red {
+    color: var(--red);
+}
+
+/* NOTICE */
+
+.privacy {
+    margin-top: 20px;
+    background: #102b2b;
+    border: 1px solid #20504c;
+    padding: 15px;
+    border-radius: 12px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.privacy i {
+    color: var(--green);
+    margin-top: 3px;
+}
+
+.privacy p {
+    color: #a7c7be;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* FOOTER */
+
+footer {
+    padding: 28px 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@media(max-width: 950px) {
+    .analytics {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .main-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 500px) {
+    .app {
+        width: 92%;
+    }
+
+    header {
+        height: 70px;
+    }
+
+    .logo h2 {
+        font-size: 15px;
+    }
+
+    .header-status {
+        padding: 8px;
+        font-size: 10px;
+    }
+
+    .stat-card {
+        padding: 14px;
+    }
+
+    .stat-card h2 {
+        font-size: 27px;
+    }
+
+    .camera-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .controls {
+        width: 100%;
+    }
+
+    .btn {
+        flex: 1;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- HEADER -->
+<header>
+    <div class="logo">
+        <div class="logo-icon">
+            <i class="fa-solid fa-eye"></i>
+        </div>
+        <div>
+            <h2>HumanVision AI By.M Adeeb Ali Full Stack Developer</h2>
+            <p>INTELLIGENT DETECTION SYSTEM</p>
+        </div>
+    </div>
+
+    <div class="header-status">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="headerStatus">SYSTEM OFFLINE</span>
+    </div>
+</header>
+
+<!-- INTRO -->
+<section class="intro">
+    <div class="eyebrow">AI-POWERED COMPUTER VISION</div>
+    <h1>Human Detection <span>& Counter</span></h1>
+    <p>
+        Intelligent real-time person detection and counting
+        powered by TensorFlow.js and computer vision.
+    </p>
+</section>
+
+<!-- ANALYTICS -->
+<section class="analytics">
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <p>Current People</p>
+            <div class="stat-icon">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+        <h2 id="currentCount">0</h2>
+        <small>Detected in current frame</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <p>Peak Detection</p>
+            <div class="stat-icon">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+        </div>
+        <h2 id="peakCount">0</h2>
+        <small>Highest simultaneous count</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <p>Detection FPS</p>
+            <div class="stat-icon">
+                <i class="fa-solid fa-gauge-high"></i>
+            </div>
+        </div>
+        <h2 id="fps">0</h2>
+        <small>AI processing speed</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-top">
+            <p>AI Confidence</p>
+            <div class="stat-icon">
+                <i class="fa-solid fa-brain"></i>
+            </div>
+        </div>
+        <h2 id="confidenceValue">0%</h2>
+        <small>Average current detections</small>
+    </div>
+
+</section>
+
+<!-- MAIN -->
+<main class="main-grid">
+
+    <!-- CAMERA PANEL -->
+    <section class="panel">
+
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-video"></i> Live Detection Feed</h3>
+            <span id="cameraStatus">CAMERA OFF</span>
+        </div>
+
+        <div class="camera-area" id="cameraArea">
+
+            <video id="video" autoplay muted playsinline></video>
+            <canvas id="canvas"></canvas>
+
+            <div class="camera-placeholder" id="placeholder">
+                <i class="fa-solid fa-camera"></i>
+                <h3>Camera is waiting</h3>
+                <p>Start the camera to begin AI human detection.</p>
+            </div>
+
+        </div>
+
+        <div class="camera-footer">
+
+            <div class="controls">
+                <button class="btn btn-primary" id="startBtn">
+                    <i class="fa-solid fa-play"></i> Start Detection
+                </button>
+
+                <button class="btn btn-danger" id="stopBtn" disabled>
+                    <i class="fa-solid fa-stop"></i> Stop
+                </button>
+
+                <button class="btn btn-secondary" id="resetBtn">
+                    <i class="fa-solid fa-rotate"></i> Reset Peak
+                </button>
+            </div>
+
+            <span style="font-size:11px;color:#8291aa" id="modelStatus">
+                AI Model: Not Loaded
+            </span>
+
+        </div>
+
+    </section>
+
+    <!-- SETTINGS PANEL -->
+    <aside class="panel">
+
+        <div class="panel-header">
+            <h3><i class="fa-solid fa-sliders"></i> Detection Analytics</h3>
+            <span>LIVE</span>
+        </div>
+
+        <div class="side-content">
+
+            <div class="side-section">
+
+                <h4>People Detected</h4>
+
+                <div class="detection-number">
+                    <h2 id="bigCount">0</h2>
+                    <p>HUMAN OBJECTS</p>
+                </div>
+
+            </div>
+
+            <div class="side-section">
+
+                <h4>Detection Sensitivity</h4>
+
+                <div class="confidence">
+                    <span>Minimum confidence</span>
+                    <strong id="thresholdText">60%</strong>
+                </div>
+
+                <input
+                    type="range"
+                    id="threshold"
+                    min="20"
+                    max="95"
+                    value="60"
+                >
+
+                <p style="font-size:10px;color:#8291aa;margin-top:10px">
+                    Higher sensitivity threshold means fewer low-confidence
+                    detections are displayed.
+                </p>
+
+            </div>
+
+            <div class="side-section">
+
+                <h4>System Information</h4>
+
+                <div class="activity">
+
+                    <div class="activity-row">
+                        <span>AI Engine</span>
+                        <strong>COCO-SSD</strong>
+                    </div>
+
+                    <div class="activity-row">
+                        <span>Target Class</span>
+                        <strong>Person</strong>
+                    </div>
+
+                    <div class="activity-row">
+                        <span>Camera</span>
+                        <strong id="cameraInfo">Inactive</strong>
+                    </div>
+
+                    <div class="activity-row">
+                        <span>Processing</span>
+                        <strong id="processingInfo">Idle</strong>
+                    </div>
+
+                    <div class="activity-row">
+                        <span>Model</span>
+                        <strong id="modelInfo">Not Loaded</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="privacy">
+                <i class="fa-solid fa-shield-halved"></i>
+                <p>
+                    <strong>Privacy Protected</strong><br>
+                    Video is processed locally in your browser.
+                    This application does not record or upload camera footage.
+                </p>
+            </div>
+
+        </div>
+
+    </aside>
+
+</main>
+
+<footer>
+    © 2026 HumanVision AI · Intelligent Computer Vision Platform
+</footer>
+
+</div>
+
+<script>
+
+// ========================================
+// 1. SELECT HTML ELEMENTS
+// ========================================
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const resetBtn = document.getElementById("resetBtn");
+
+const threshold = document.getElementById("threshold");
+
+let model = null;
+let stream = null;
+
+let isRunning = false;
+let isDetecting = false;
+
+let animationId = null;
+let lastDetectionTime = 0;
+
+let currentPeople = 0;
+let peakPeople = 0;
+
+let confidence = 0;
+let fps = 0;
+
+// ========================================
+// 2. UPDATE DASHBOARD
+// ========================================
+
+function updateDashboard() {
+
+    document.getElementById("currentCount").textContent =
+        currentPeople;
+
+    document.getElementById("bigCount").textContent =
+        currentPeople;
+
+    document.getElementById("peakCount").textContent =
+        peakPeople;
+
+    document.getElementById("fps").textContent =
+        fps;
+
+    document.getElementById("confidenceValue").textContent =
+        confidence + "%";
+
+}
+
+// ========================================
+// 3. UPDATE SYSTEM STATUS
+// ========================================
+
+function updateStatus(active) {
+
+    const dot = document.getElementById("statusDot");
+
+    dot.classList.toggle("active", active);
+
+    document.getElementById("headerStatus").textContent =
+        active ? "SYSTEM ACTIVE" : "SYSTEM OFFLINE";
+
+    document.getElementById("cameraStatus").textContent =
+        active ? "CAMERA LIVE" : "CAMERA OFF";
+
+    document.getElementById("cameraInfo").textContent =
+        active ? "Active" : "Inactive";
+
+    document.getElementById("processingInfo").textContent =
+        active ? "Running" : "Idle";
+
+}
+
+// ========================================
+// 4. LOAD AI MODEL
+// ========================================
+
+async function loadModel() {
+
+    if (model) return;
+
+    document.getElementById("modelStatus").textContent =
+        "Loading AI model...";
+
+    document.getElementById("modelInfo").textContent =
+        "Loading...";
+
+    try {
+
+        await tf.ready();
+
+        model = await cocoSsd.load({
+            base: "lite_mobilenet_v2"
+        });
+
+        document.getElementById("modelStatus").textContent =
+            "AI Model: Ready";
+
+        document.getElementById("modelInfo").textContent =
+            "Loaded";
+
+    } catch (error) {
+
+        console.error(error);
+
+        document.getElementById("modelStatus").textContent =
+            "AI Model: Loading Failed";
+
+        document.getElementById("modelInfo").textContent =
+            "Error";
+
+        throw new Error("Could not load AI model.");
+
+    }
+
+}
+
+// ========================================
+// 5. START CAMERA
+// ========================================
+
+async function startCamera() {
+
+    if (isRunning) return;
+
+    startBtn.disabled = true;
+
+    try {
+
+        await loadModel();
+
+        stream = await navigator.mediaDevices.getUserMedia({
+
+            audio: false,
+
+            video: {
+                facingMode: "user",
+                width: { ideal: 1280 },
+                height: { ideal: 720 }
+            }
+
+        });
+
+        video.srcObject = stream;
+
+        await new Promise((resolve, reject) => {
+
+            video.onloadedmetadata = resolve;
+            video.onerror = reject;
+
+        });
+
+        await video.play();
+
+        isRunning = true;
+
+        document.getElementById("placeholder").style.display =
+            "none";
+
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+
+        updateStatus(true);
+
+        requestAnimationFrame(detectionLoop);
+
+    } catch (error) {
+
+        console.error(error);
+
+        startBtn.disabled = false;
+
+        alert(
+            "Unable to start camera or AI model. " +
+            "Please check camera permission and internet connection."
+        );
+
+    }
+
+}
+
+// ========================================
+// 6. DRAW DETECTION BOXES
+// ========================================
+
+function drawDetections(predictions) {
+
+    const width = video.videoWidth;
+    const height = video.videoHeight;
+
+    canvas.width = width;
+    canvas.height = height;
+
+    ctx.clearRect(0, 0, width, height);
+
+    predictions.forEach(person => {
+
+        const [x, y, boxWidth, boxHeight] = person.bbox;
+
+        // Detection rectangle
+
+        ctx.strokeStyle = "#35d69b";
+        ctx.lineWidth = Math.max(3, width / 400);
+
+        ctx.strokeRect(
+            x,
+            y,
+            boxWidth,
+            boxHeight
+        );
+
+        // Detection label
+
+        const label =
+            `PERSON ${(person.score * 100).toFixed(1)}%`;
+
+        ctx.font = "bold 15px DM Sans";
+
+        const textWidth = ctx.measureText(label).width;
+
+        ctx.fillStyle = "#35d69b";
+
+        ctx.fillRect(
+            x,
+            Math.max(0, y - 29),
+            textWidth + 14,
+            27
+        );
+
+        ctx.fillStyle = "#06121a";
+
+        ctx.fillText(
+            label,
+            x + 7,
+            Math.max(18, y - 10)
+        );
+
+    });
+
+}
+
+// ========================================
+// 7. AI DETECTION LOOP
+// ========================================
+
+async function detectionLoop() {
+
+    if (!isRunning) return;
+
+    if (
+        video.readyState >= 2 &&
+        !isDetecting &&
+        video.videoWidth > 0
+    ) {
+
+        isDetecting = true;
+
+        const startTime = performance.now();
+
+        try {
+
+            const predictions = await model.detect(video);
+
+            if (!isRunning) return;
+
+            // Get selected confidence threshold
+
+            const minimumConfidence =
+                Number(threshold.value) / 100;
+
+            // Filter only human objects
+
+            const people = predictions.filter(person => {
+
+                return (
+                    person.class === "person" &&
+                    person.score >= minimumConfidence
+                );
+
+            });
+
+            // Update real-time count
+
+            currentPeople = people.length;
+
+            // Update highest simultaneous count
+
+            peakPeople = Math.max(
+                peakPeople,
+                currentPeople
+            );
+
+            // Calculate average confidence
+
+            if (people.length > 0) {
+
+                const totalConfidence = people.reduce(
+                    (sum, person) => sum + person.score,
+                    0
+                );
+
+                confidence = Math.round(
+                    (totalConfidence / people.length) * 100
+                );
+
+            } else {
+
+                confidence = 0;
+
+            }
+
+            // Calculate detection FPS
+
+            const elapsed =
+                performance.now() - startTime;
+
+            fps = Math.round(1000 / Math.max(elapsed, 1));
+
+            // Draw boxes
+
+            drawDetections(people);
+
+            // Update UI
+
+            updateDashboard();
+
+        } catch (error) {
+
+            console.error("Detection error:", error);
+
+        } finally {
+
+            isDetecting = false;
+
+        }
+
+    }
+
+    if (isRunning) {
+
+        // Limit processing frequency to reduce CPU load.
+
+        animationId = requestAnimationFrame(() => {
+
+            const now = performance.now();
+
+            if (now - lastDetectionTime >= 120) {
+
+                lastDetectionTime = now;
+
+                detectionLoop();
+
+            } else {
+
+                animationId = requestAnimationFrame(
+                    detectionLoop
+                );
+
+            }
+
+        });
+
+    }
+
+}
+
+// ========================================
+// 8. STOP CAMERA
+// ========================================
+
+function stopCamera() {
+
+    isRunning = false;
+
+    if (animationId) {
+
+        cancelAnimationFrame(animationId);
+
+        animationId = null;
+
+    }
+
+    if (stream) {
+
+        stream.getTracks().forEach(track => track.stop());
+
+        stream = null;
+
+    }
+
+    video.srcObject = null;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    currentPeople = 0;
+    confidence = 0;
+    fps = 0;
+
+    updateDashboard();
+
+    document.getElementById("placeholder").style.display =
+        "flex";
+
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+
+    updateStatus(false);
+
+}
+
+// ========================================
+// 9. RESET PEAK COUNT
+// ========================================
+
+function resetPeak() {
+
+    peakPeople = currentPeople;
+
+    updateDashboard();
+
+}
+
+// ========================================
+// 10. CHANGE SENSITIVITY
+// ========================================
+
+threshold.addEventListener("input", () => {
+
+    document.getElementById("thresholdText").textContent =
+        threshold.value + "%";
+
+});
+
+// ========================================
+// 11. BUTTON EVENTS
+// ========================================
+
+startBtn.addEventListener("click", startCamera);
+
+stopBtn.addEventListener("click", stopCamera);
+
+resetBtn.addEventListener("click", resetPeak);
+
+// ========================================
+// 12. INITIALIZE
+// ========================================
+
+updateDashboard();
+
+updateStatus(false);
+
+window.addEventListener("beforeunload", () => {
+
+    if (stream) {
+
+        stream.getTracks().forEach(track => track.stop());
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
